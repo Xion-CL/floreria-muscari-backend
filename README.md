@@ -57,4 +57,4 @@ python manage.py test      # 24 pruebas (catálogo, filtros, auth, CRUD, checkou
 * El precio y el stock del pedido se calculan **en el servidor**, nunca desde el navegador.
 * `DEBUG=False`, cookies seguras y CSRF activos en producción.
 
-Equipo: Pinto · Ovalle · Tihuel — Proyecto Integrado / Ingeniería de Software.
+Equipo: Carlos Sánchez · Cristóbal Ormazábal · Luis Tihuel — Programación Back End.

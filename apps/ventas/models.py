@@ -91,25 +91,39 @@ class DetallePedido(models.Model):
     Líneas individuales de un pedido (productos comprados).
     """
     pedido = models.ForeignKey(
-        Pedido, 
-        on_delete=models.CASCADE, 
+        Pedido,
+        on_delete=models.CASCADE,
         related_name='detalles'
     )
+    # ✅ REMEDIACIÓN TP-008: SET_NULL + snapshot de nombre.
+    # Un producto puede eliminarse sin destruir el histórico del pedido:
+    # la fila DetallePedido sobrevive con producto=NULL y nombre_producto guardado.
     producto = models.ForeignKey(
-        'catalogo.Producto', 
-        on_delete=models.PROTECT
+        'catalogo.Producto',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+    nombre_producto = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text='Snapshot del nombre del producto al momento de la compra'
     )
     cantidad = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=0)
     subtotal = models.DecimalField(max_digits=10, decimal_places=0)
-    
+
     class Meta:
         verbose_name = 'Detalle de Pedido'
         verbose_name_plural = 'Detalles de Pedido'
-    
+
     def __str__(self):
-        return f"{self.cantidad}x {self.producto.nombre}"
-    
+        nombre = self.nombre_producto or (self.producto.nombre if self.producto else 'Producto eliminado')
+        return f"{self.cantidad}x {nombre}"
+
     def save(self, *args, **kwargs):
+        # El snapshot se fija una sola vez, al crear la línea.
+        if not self.nombre_producto and self.producto:
+            self.nombre_producto = self.producto.nombre
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)

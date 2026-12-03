@@ -16,6 +16,7 @@ from apps.core.mixins import PanelAccessMixin
 
 from .forms import CategoriaForm, ProductoForm, ResenaForm
 from .models import Categoria, Ocasion, Producto, Resena
+from apps.ventas.models import DetallePedido
 
 ORDENES = {
     'destacados': ('-destacado', '-fecha_creacion'),
@@ -232,12 +233,29 @@ class ProductoDeleteView(PanelAccessMixin, DeleteView):
 
     def form_valid(self, form):
         nombre = self.object.nombre
-        try:
-            self.object.delete()
-        except ProtectedError:
-            messages.error(self.request, f'No se puede eliminar "{nombre}" porque tiene pedidos asociados. '
-                                         'Puedes marcarlo como no disponible.')
+
+        # ✅ REMEDIACIÓN TP-008: solo bloquear si hay pedidos ACTIVOS.
+        # Los pedidos CANCELADOS ya devolvieron stock y no generan deuda comercial.
+        tiene_pedidos_activos = (
+            DetallePedido.objects
+            .filter(producto=self.object)
+            .exclude(pedido__estado='CANCELADO')
+            .exists()
+        )
+        if tiene_pedidos_activos:
+            messages.error(
+                self.request,
+                f'No se puede eliminar "{nombre}" porque tiene pedidos activos asociados. '
+                'Puedes marcarlo como no disponible.'
+            )
             return redirect(self.success_url)
+
+        try:
+            self.object.delete()  # SET_NULL: los line items de pedidos cancelados sobreviven con snapshot
+        except ProtectedError:
+            messages.error(self.request, f'No se puede eliminar "{nombre}" por integridad referencial.')
+            return redirect(self.success_url)
+
         messages.success(self.request, f'Producto "{nombre}" eliminado.')
         return HttpResponseRedirect(self.success_url)
 

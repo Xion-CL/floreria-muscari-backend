@@ -89,6 +89,9 @@ class Command(BaseCommand):
             if creado:
                 u.set_password(clave)
                 u.save()
+            if username == 'demo' and not u.is_staff:
+                u.is_staff = True  # el usuario demo puede entrar al panel de gestión (PANEL_SOLO_STAFF)
+                u.save(update_fields=['is_staff'])
             usuarios.append(u)
         return usuarios
 

@@ -106,8 +106,7 @@ class AutenticacionTests(TestCase):
             self.assertEqual(r.status_code, 302, name)
             self.assertIn('/login/', r['Location'])
 
-    @override_settings(PANEL_SOLO_STAFF=True)
-    def test_panel_solo_staff(self):
+    def test_panel_solo_staff(self):  # PANEL_SOLO_STAFF es True por defecto
         Usuario.objects.create_user('cli', 'c@example.com', 'pw12345678')
         self.client.login(username='cli', password='pw12345678')
         self.assertEqual(self.client.get(reverse('reportes:dashboard')).status_code, 302)
@@ -116,7 +115,7 @@ class AutenticacionTests(TestCase):
 class CrudTests(TestCase):
     def setUp(self):
         self.ramos, self.peluches, self.cumple, self.p1, self.p2 = crear_datos()
-        Usuario.objects.create_user('gestor', 'g@example.com', 'pw12345678')
+        Usuario.objects.create_user('gestor', 'g@example.com', 'pw12345678', is_staff=True)
         self.client.login(username='gestor', password='pw12345678')
 
     def test_crud_producto(self):
@@ -188,7 +187,7 @@ class VentasYReportesTests(TestCase):
     def test_cancelar_pedido_devuelve_stock(self):
         self.client.post(reverse('ventas:checkout'), self._datos([{'id': self.p2.pk, 'quantity': 2}]))
         pedido = Pedido.objects.get()
-        Usuario.objects.create_user('gest', 'g@example.com', 'pw12345678')
+        Usuario.objects.create_user('gest', 'g@example.com', 'pw12345678', is_staff=True)
         self.client.login(username='gest', password='pw12345678')
         self.client.post(reverse('ventas:pedido_estado', args=[pedido.pk]), {'estado': 'CANCELADO'})
         self.p2.refresh_from_db()
@@ -202,6 +201,7 @@ class VentasYReportesTests(TestCase):
     def test_seed_demo_y_dashboard(self):
         call_command('seed_demo', pedidos=20, stdout=open('/dev/null', 'w'))
         self.assertGreater(Pedido.objects.count(), 10)
+        self.client.login(username='demo', password='Muscari2026!')  # el usuario demo es staff
         r = self.client.get(reverse('reportes:dashboard'))
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'Ingresos por mes')

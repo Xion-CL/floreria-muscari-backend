@@ -63,9 +63,9 @@ function renderCartPage() {
         
         html += `
             <div class="cart-item">
-                ${item.image ? `<img src="${item.image}" alt="">` : `<div class="cart-ph">🌸</div>`}
+                ${item.image ? `<img src="${Utils.escapeHtml(item.image)}" alt="">` : `<div class="cart-ph">🌸</div>`}
                 <div class="cart-item-info">
-                    <h4>${item.name}</h4>
+                    <h4>${Utils.escapeHtml(item.name)}</h4>
                     <p style="color: var(--magenta-dark); font-weight: 600;">${Utils.formatMoney(item.price)}</p>
                 </div>
                 <div class="cart-item-controls">

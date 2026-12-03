@@ -22,7 +22,17 @@ services:
       - key: SEED_DEMO
         value: "true"
       - key: PANEL_SOLO_STAFF
-        value: "false"
+        value: "true"
+      - key: MP_ACCESS_TOKEN      # Access Token de Mercado Pago (TEST-... para pruebas); se pega en el panel de Render
+        sync: false
+      - key: MP_WEBHOOK_SECRET    # Clave secreta del webhook (Mercado Pago Developers > Webhooks)
+        sync: false
+      - key: MP_SANDBOX
+        value: "true"
+      - key: MP_RESERVA_MINUTOS
+        value: "60"
+      - key: MP_MONTO_PRUEBA      # prototipo: cobra solo este monto (CLP). Pon 0 para cobrar el total real
+        value: "100"
       - key: WHATSAPP_NUMBER
         value: "56954219012"
       - key: CORS_ALLOWED_ORIGINS

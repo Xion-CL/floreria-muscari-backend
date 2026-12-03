@@ -1,8 +1,8 @@
 import json
 import re
-from datetime import date
-
 from django import forms
+from django.conf import settings
+from django.utils import timezone
 
 from .models import Pedido
 
@@ -33,6 +33,12 @@ class CheckoutForm(forms.ModelForm):
             'hora_entrega_deseada': 'Hora de entrega (opcional)',
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not settings.MP_ACCESS_TOKEN:  # sin credenciales, no se ofrece Mercado Pago
+            self.fields['metodo_pago'].choices = [c for c in self.fields['metodo_pago'].choices
+                                                  if c[0] != 'MERCADOPAGO']
+
     def clean_telefono(self):
         tel = self.cleaned_data['telefono'].strip()
         if not re.fullmatch(r'[+\d][\d\s-]{6,19}', tel):
@@ -41,7 +47,7 @@ class CheckoutForm(forms.ModelForm):
 
     def clean_fecha_entrega_deseada(self):
         fecha = self.cleaned_data['fecha_entrega_deseada']
-        if fecha < date.today():
+        if fecha < timezone.localdate():
             raise forms.ValidationError('La fecha de entrega no puede ser anterior a hoy.')
         return fecha
 

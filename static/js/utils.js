@@ -3,6 +3,15 @@
  */
 class Utils {
     /**
+     * Escapa texto para insertarlo de forma segura en HTML (contenido y atributos)
+     */
+    static escapeHtml(text) {
+        return String(text == null ? '' : text)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /**
      * Formatea un número como moneda chilena
      */
     static formatMoney(amount) {

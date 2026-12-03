@@ -134,9 +134,9 @@ AUTHENTICATION_BACKENDS = [
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 7 días
 SESSION_SAVE_EVERY_REQUEST = False
 
-# Si es True, el panel de gestión (CRUD/reportes) exige usuarios con is_staff.
-# Por defecto cualquier usuario autenticado puede entrar (útil para la demo).
-PANEL_SOLO_STAFF = config('PANEL_SOLO_STAFF', default=False, cast=bool)
+# Si es True (por defecto), el panel de gestión (CRUD/inventario/reportes) exige usuarios con is_staff.
+# Ponlo en False solo en un entorno local de pruebas.
+PANEL_SOLO_STAFF = config('PANEL_SOLO_STAFF', default=True, cast=bool)
 
 # ---------------------------------------------------------------------------
 # Internacionalización
@@ -167,6 +167,24 @@ MEDIA_ROOT = BASE_DIR / 'media'
 WHATSAPP_NUMBER = config('WHATSAPP_NUMBER', default='56954219012')
 COSTO_ENVIO = 3500
 ENVIO_GRATIS_DESDE = 50000
+
+# ---------------------------------------------------------------------------
+# Mercado Pago (Checkout Pro)
+#   MP_ACCESS_TOKEN   : credencial de prueba (TEST) o producción, de tu aplicación en Mercado Pago Developers.
+#   MP_WEBHOOK_SECRET : "Clave secreta" de Webhooks (Tus integraciones > Webhooks) para validar la firma.
+#   MP_SANDBOX        : True usa sandbox_init_point (modo prueba).
+#   SITE_URL          : URL pública del sitio (en Render se toma de RENDER_EXTERNAL_URL).
+#   MP_MONTO_PRUEBA   : monto fijo en CLP a cobrar en modo prototipo (0 = cobrar el total real).
+#   MP_RESERVA_MINUTOS: minutos que se reserva el stock de un pedido sin pagar antes de cancelarlo.
+# ---------------------------------------------------------------------------
+MP_ACCESS_TOKEN = config('MP_ACCESS_TOKEN', default='')
+MP_WEBHOOK_SECRET = config('MP_WEBHOOK_SECRET', default='')
+MP_SANDBOX = config('MP_SANDBOX', default=True, cast=bool)
+MP_RESERVA_MINUTOS = config('MP_RESERVA_MINUTOS', default=60, cast=int)
+# Modo prototipo: si es > 0, Mercado Pago cobra SOLO este monto en CLP (p. ej. 100) en vez del total del pedido.
+# El pedido conserva su total real. Déjalo en 0 para cobrar el total (producción).
+MP_MONTO_PRUEBA = config('MP_MONTO_PRUEBA', default=0, cast=int)
+SITE_URL = config('SITE_URL', default=config('RENDER_EXTERNAL_URL', default='')).rstrip('/')
 
 # ---------------------------------------------------------------------------
 # API REST (consumida por el frontend React de Proyecto Integrado)

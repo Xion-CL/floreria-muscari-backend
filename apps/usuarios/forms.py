@@ -8,6 +8,12 @@ from .validators import validar_rut
 
 
 class LoginForm(AuthenticationForm):
+    # Mensaje genérico: no revela si el usuario existe (evita enumeración de cuentas).
+    error_messages = {
+        'invalid_login': 'Credenciales inválidas. Revisa tu usuario/correo y tu contraseña.',
+        'inactive': 'Credenciales inválidas. Revisa tu usuario/correo y tu contraseña.',
+    }
+
     username = forms.CharField(
         label='Usuario o correo',
         widget=forms.TextInput(attrs={'autofocus': True, 'autocomplete': 'username'}),

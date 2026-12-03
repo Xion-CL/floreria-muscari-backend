@@ -20,6 +20,7 @@ class Pedido(models.Model):
         ('TRANSFERENCIA', 'Transferencia bancaria'),
         ('TARJETA', 'Tarjeta de crédito/débito'),
         ('WEBPAY', 'WebPay'),
+        ('MERCADOPAGO', 'Mercado Pago'),
         ('EFECTIVO', 'Efectivo contra entrega'),
     ]
     
@@ -53,6 +54,9 @@ class Pedido(models.Model):
     # Pago
     metodo_pago = models.CharField(max_length=20, choices=METODO_PAGO_CHOICES)
     pago_realizado = models.BooleanField(default=False)
+    mp_preference_id = models.CharField('Preferencia Mercado Pago', max_length=100, blank=True)
+    mp_payment_id = models.CharField('Pago Mercado Pago', max_length=50, blank=True, null=True, unique=True)
+    mp_status = models.CharField('Estado en Mercado Pago', max_length=30, blank=True)
     
     # Estado
     estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='PENDIENTE')
@@ -75,8 +79,8 @@ class Pedido(models.Model):
         return f"Pedido #{self.id} - {self.nombre_cliente}"
     
     def save(self, *args, **kwargs):
-        # Envío gratis sobre $50.000
-        if self.subtotal >= 50000:
+        # Envío gratis sobre el monto definido en settings (ENVIO_GRATIS_DESDE)
+        if self.subtotal >= settings.ENVIO_GRATIS_DESDE:
             self.envio_gratis = True
             self.costo_envio = 0
         super().save(*args, **kwargs)

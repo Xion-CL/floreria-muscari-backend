@@ -58,3 +58,9 @@ python manage.py test      # 24 pruebas (catálogo, filtros, auth, CRUD, checkou
 * `DEBUG=False`, cookies seguras y CSRF activos en producción.
 
 Equipo: Carlos Sánchez · Cristóbal Ormazábal · Luis Tihuel — Programación Back End.
+
+
+## Mercado Pago
+El checkout permite pagar con Mercado Pago (Checkout Pro) con confirmación por webhook firmado.
+Configuración y flujo completo: [docs/MERCADOPAGO.md](docs/MERCADOPAGO.md).
+`PANEL_SOLO_STAFF` es `True` por defecto: solo usuarios `is_staff` acceden al panel de gestión.

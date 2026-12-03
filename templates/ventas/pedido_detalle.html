@@ -13,6 +13,7 @@
       {% if pedido.destinatario %}<p>Para: {{ pedido.destinatario }}</p>{% endif %}
       {% if pedido.mensaje_tarjeta %}<p class="muted">“{{ pedido.mensaje_tarjeta }}”</p>{% endif %}
       <p>Pago: {{ pedido.get_metodo_pago_display }} · {% if pedido.pago_realizado %}pagado{% else %}pendiente de pago{% endif %}</p>
+      {% if puede_pagar_mp %}<form method="post" action="{% url 'ventas:pedido_pagar' pedido.pk %}">{% csrf_token %}<button class="btn-primary btn-sm" type="submit">Pagar con Mercado Pago</button></form>{% endif %}
     </div>
     <div class="card-box">
       <h2 class="sub-title nomargin">Productos</h2>

@@ -38,6 +38,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     lista.innerHTML = items.map(i =>
         `<div class="sum-row"><span>${i.quantity} × ${String(i.name).replace(/</g, '&lt;')}</span><span>${Utils.formatMoney(i.price * i.quantity)}</span></div>`).join('');
+    const metodo = document.getElementById('id_metodo_pago');
+    const boton = document.getElementById('btnPagar');
+    const actualizarBoton = () => { boton.textContent = (metodo && metodo.value === 'MERCADOPAGO') ? 'Pagar con Mercado Pago' : 'Confirmar pedido'; };
+    if (metodo) { metodo.addEventListener('change', actualizarBoton); actualizarBoton(); }
     const subtotal = window.cart.getTotal();
     const envio = subtotal >= 50000 ? 0 : 3500;
     document.getElementById('resSubtotal').textContent = Utils.formatMoney(subtotal);

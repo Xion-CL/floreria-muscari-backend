@@ -7,7 +7,8 @@ class DetallePedidoInline(admin.TabularInline):
 
 @admin.register(Pedido)
 class PedidoAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nombre_cliente', 'total', 'estado', 'metodo_pago', 'fecha_creacion')
+    list_display = ('id', 'nombre_cliente', 'total', 'estado', 'metodo_pago', 'pago_realizado', 'mp_status', 'fecha_creacion')
+    readonly_fields = ('mp_preference_id', 'mp_payment_id', 'mp_status')
     list_filter = ('estado', 'metodo_pago')
     search_fields = ('nombre_cliente', 'email', 'telefono')
     inlines = [DetallePedidoInline]

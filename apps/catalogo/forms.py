@@ -3,6 +3,9 @@ from django import forms
 from .models import Categoria, Producto, Resena
 
 
+MAX_IMAGEN_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
@@ -24,6 +27,13 @@ class ProductoForm(forms.ModelForm):
         if duplicado.exists():
             raise forms.ValidationError('Ya existe un producto con ese nombre.')
         return nombre
+
+    def clean_imagen_principal(self):
+        imagen = self.cleaned_data.get('imagen_principal')
+        # Solo se valida un archivo recién subido (los ya guardados no traen tamaño en memoria).
+        if imagen and hasattr(imagen, 'size') and imagen.size > MAX_IMAGEN_BYTES:
+            raise forms.ValidationError('La imagen supera los 5 MB permitidos.')
+        return imagen
 
     def clean_precio_original(self):
         precio = self.cleaned_data['precio_original']
